@@ -1,0 +1,295 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Love Website + Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New&family=Dancing+Script&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin:0; padding:0; font-family:'Scheherazade New',serif; text-align:center;
+      color:#fff;
+      background:linear-gradient(135deg,#000000,#4a0026,#000000);
+      background-size:400% 400%;
+      animation:gradientBG 20s ease infinite;
+      overflow:hidden; min-height:100vh;
+    }
+    @keyframes gradientBG {
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    /* شاشة الباسورد */
+    #passwordScreen {
+      position:fixed; inset:0; display:flex; flex-direction:column;
+      justify-content:center; align-items:center; z-index:999;
+      background:rgba(0,0,0,0.7);
+      transition:opacity 1.5s ease;
+    }
+    #passwordScreen.hide {opacity:0; pointer-events:none;}
+    #passwordScreen h2 {
+      font-family:'Dancing Script',cursive; font-size:32px; margin-bottom:20px; color:#fff;
+    }
+    #passwordInput {
+      padding:12px; font-size:18px; border-radius:10px; border:none; text-align:center;
+    }
+    #passwordButton, #gameBtn {
+      margin-top:15px; padding:10px 25px; font-size:18px; border:none; border-radius:10px;
+      background:#b84a7d; color:#fff; cursor:pointer; font-family:'Dancing Script',cursive;
+      box-shadow:0 0 10px rgba(255,20,147,0.3);
+      opacity:0; transition:opacity 1.5s ease;
+    }
+    #passwordButton {opacity:1;}
+    #gameBtn.show {opacity:1;}
+
+    /* الفريم */
+    .hidden{opacity:0}
+    .visible{opacity:1;transition:opacity 1.2s ease}
+    .frame {
+      margin:40px auto 20px auto;
+      border-radius:25px; overflow:hidden;
+      box-shadow:0 0 20px #ff69b4; width:380px; max-width:90%;
+      opacity:0; transform:scale(0.85);
+      transition:opacity 1.6s ease,transform 1.6s ease;
+    }
+    .frame.show{opacity:1;transform:scale(1)}
+    .frame img{width:100%;height:auto;display:block;margin:0 auto;}
+
+    .relationship,.countdown,.poem {
+      color:#fff;opacity:0;transition:opacity 1.2s ease;
+    }
+    .relationship.show,.countdown.show,.poem.show{opacity:1}
+    .relationship{font-family:'Dancing Script',cursive;font-size:26px;margin-top:15px}
+    .countdown{font-family:'Dancing Script',cursive;font-size:22px;margin-top:10px}
+    .poem{font-size:28px;line-height:2;min-height:250px;margin-top:20px}
+    .typing-cursor-ar {border-left:2px solid #fff; animation:blink 0.7s infinite;}
+    @keyframes blink {0% {border-color:transparent;}50% {border-color:#fff;}100% {border-color:transparent;}}
+
+    /* اللعبة */
+    #gameSection {
+      display:none; position:fixed; inset:0;
+      background:linear-gradient(135deg,#000000,#4a0026,#000000);
+      background-size:400% 400%; animation:gradientBG 20s ease infinite;
+      z-index:9999;
+      opacity:0; transition:opacity 1.5s ease;
+    }
+    #gameSection.show {display:block; opacity:1;}
+    #gameCanvas {display:block; margin:0 auto;}
+    #startScreen {
+      position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center;
+      background:rgba(0,0,0,0.4); z-index:10;
+      animation:fadeIn 1.5s ease;
+    }
+    .messageFrame {
+      background:#f2f2f2; color:#4a0026; padding:20px 30px; border-radius:15px;
+      box-shadow:0 0 10px rgba(0,0,0,0.2); max-width:80%; margin-bottom:20px;
+    }
+    .messageFrame h2 {
+      font-family:'Great Vibes',cursive; font-size:28px; margin:0;
+    }
+    #startBtn {
+      padding:12px 25px; font-size:18px; border:none; border-radius:10px;
+      background:#b84a7d; color:#fff; cursor:pointer; font-family:'Dancing Script',cursive;
+      box-shadow:0 0 10px rgba(255,20,147,0.3);
+    }
+
+    /* الرسالة السرية */
+    #message {
+      position:absolute; inset:0; display:flex; justify-content:center; align-items:center;
+      font-size:32px; font-family:'Great Vibes',cursive; color:#ff69b4;
+      background:transparent; z-index:20; display:none;
+      opacity:0; transform:scale(0.8);
+      transition:opacity 2s ease, transform 2s ease;
+    }
+    #message.show {display:flex; opacity:1; transform:scale(1); animation:popUp 1.5s ease;}
+    @keyframes popUp {
+      0%{transform:scale(0.5);opacity:0;}
+      60%{transform:scale(1.2);opacity:1;}
+      100%{transform:scale(1);opacity:1;}
+    }
+
+    @keyframes fadeIn {
+      from{opacity:0;}
+      to{opacity:1;}
+    }
+  </style>
+</head>
+<body>
+<div id="passwordScreen">
+    <h2>🩷 Enter Password 🩷</h2>
+    <form id="passwordForm">
+      <input type="password" id="passwordInput" placeholder="Password" autocomplete="off">
+      <button id="passwordButton" type="submit">Next</button>
+    </form>
+</div>
+
+<div id="mainContent" class="hidden">
+  <div class="frame" id="eyeFrame">
+    <img src="https://i.ibb.co/bMq8JYcH/IMG-9934.jpg" alt="Eyes">
+  </div>
+  <div class="relationship" id="relationship">✨ Since we were together ✨</div>
+  <div class="countdown" id="countdown"></div>
+  <div class="poem" id="poem"></div>
+  <div style="margin-top:10px;">
+    <button id="gameBtn" onclick="openGame()">🎮 Start Game 🎮</button>
+  </div>
+</div>
+
+<div id="gameSection">
+  <div id="startScreen">
+    <div class="messageFrame">
+      <h2>🌹 عشان تشوفي المسدج السرية لازم تكسبي اللعبة دي 🌹</h2>
+    </div>
+    <button id="startBtn">Start</button>
+  </div>
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
+  <div id="message"> مكنش ينفع اللي حصل ده يحصل مني ابداً وعارف اني غلطان 
+يا نور عيني ف مكنش في حاجة ترضيكي غير كدا
+ وانتِ عارفه انا بحبك قد ايه وقريب جداً هنبقى لبعض خلاص باذن الله ، 
+وعاوز اقولك اني بحبك جداً جداً والله وربنا يديمك ليا يارب يا ست البنات ،. 
+وحقك عليا من كل حاجة شوفتيها مني اليومين اللي فاتوا دول ،
+ بحبك ورمضان كريم يروحي </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const passwordForm=document.getElementById("passwordForm")
+  const passwordInput=document.getElementById("passwordInput")
+  passwordForm.addEventListener("submit",function(e){
+    e.preventDefault()
+    handlePassword()
+  })
+  function handlePassword(){
+    const input=passwordInput.value.trim()
+    if(input==="123"){
+      const screen=document.getElementById("passwordScreen")
+      screen.classList.add("hide")
+      setTimeout(()=>screen.style.display="none",1500)
+      const main=document.getElementById("mainContent")
+      main.classList.remove("hidden");main.classList.add("visible")
+      setTimeout(()=>document.getElementById("eyeFrame").classList.add("show"),300)
+      setTimeout(()=>document.getElementById("relationship").classList.add("show"),1200)
+      setTimeout(()=>document.getElementById("countdown").classList.add("show"),1600)
+      setTimeout(()=>document.getElementById("poem").classList.add("show"),2000)
+      startWebsite()
+    }else{alert("Wrong password!")}
+  }
+})
+
+function startWebsite(){
+  const poemLines=["عيونك نور يملأ قلبي،","فيها الأمان وفيها حبي،","عيناك بحر ولم أبلغ سواحله،","بل تهت فيه وضيعت اتجاهاتي."]
+  let index=0;const poemDiv=document.getElementById("poem");const gameBtn=document.getElementById("gameBtn");
+  function showLine(){
+    if(index<poemLines.length){
+      let line=poemLines[index];let i=0;let span=document.createElement("span");span.classList.add("typing-cursor-ar");poemDiv.appendChild(span)
+      let interval=setInterval(()=>{
+        span.textContent=line.substring(0,i+1);i++;
+        if(i===line.length){
+          clearInterval(interval);
+          span.classList.remove("typing-cursor-ar");
+          poemDiv.innerHTML+="<br>";
+          index++;
+          setTimeout(showLine,900)
+        }
+      },150)
+    }else{setTimeout(()=>gameBtn.classList.add("show"),1000)}
+  }
+  showLine()
+  const startDate=new Date("2024-11-27T00:00:00")
+  function updateCountdown(){
+    const now=new Date();const diff=now-startDate
+    const days=Math.floor(diff/(1000*60*60*24))
+    const hours=Math.floor((diff/(1000*60*60))%24)
+    const minutes=Math.floor((diff/(1000*60))%60)
+    const seconds=Math.floor((diff/1000)%60)
+    document.getElementById("countdown").textContent=`${days} days ${hours}h ${minutes}m ${seconds}s`
+  }
+  setInterval(updateCountdown,1000);updateCountdown()
+}
+
+function openGame(){
+  const game=document.getElementById("gameSection");
+  game.classList.add("show");
+}
+
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+let flowers=[],score=0,gameInterval,spawnInterval;
+const targetScore=10;
+const flowerImg=new Image();
+flowerImg.src="https://i.ibb.co/vC4FVRzN/photo-output.png";
+
+class Flower{
+  constructor(x,y,speed){this.x=x;this.y=y;this.size=40;this.speed=speed;}
+  draw(){ctx.drawImage(flowerImg,this.x,this.y,this.size,this.size);}
+  update(){this.y+=this.speed;}
+}
+
+function startGame(){
+  document.getElementById("startScreen").style.display="none";
+  flowers=[];score=0;
+  gameInterval=setInterval(gameLoop,30);
+  spawnInterval=setInterval(()=>{
+    let randomX, valid=false;
+    while(!valid){
+      randomX=Math.random()*(canvas.width-50);
+      valid=true;
+      flowers.forEach(f=>{
+        if(Math.abs(f.x-randomX)<40){valid=false;}
+      });
+    }
+    let randomSpeed=1+Math.random()*2;
+    flowers.push(new Flower(randomX,0,randomSpeed));
+  },1500);
+  canvas.addEventListener("click",clickFlower);
+}
+
+function gameLoop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  flowers.forEach((flower,index)=>{
+    flower.update();flower.draw();
+    if(flower.y>canvas.height){flowers.splice(index,1);}
+  });
+  ctx.fillStyle="#fff";
+  ctx.font="28px 'Dancing Script'";
+  ctx.textAlign="center";
+  ctx.fillText("Score: "+score,canvas.width/2,40);
+}
+
+function clickFlower(e){
+  const rect=canvas.getBoundingClientRect();
+  const mouseX=e.clientX-rect.left;
+  const mouseY=e.clientY-rect.top;
+  flowers.forEach((flower,index)=>{
+    if(mouseX>flower.x && mouseX<flower.x+flower.size && mouseY>flower.y && mouseY<flower.y+flower.size){
+      flowers.splice(index,1);score++;showTouchEffect(mouseX,mouseY);
+      if(score>=targetScore){endGame();}
+    }
+  });
+}
+
+function showTouchEffect(x,y){
+  let radius=0;
+  let effectInterval=setInterval(()=>{
+    ctx.beginPath();
+    ctx.arc(x,y,radius,0,Math.PI*2);
+    ctx.strokeStyle="rgba(255,255,255,0.5)";
+    ctx.lineWidth=2;
+    ctx.stroke();
+    radius+=3;
+    if(radius>30){clearInterval(effectInterval);}
+  },30);
+}
+
+function endGame(){
+  clearInterval(gameInterval);
+  clearInterval(spawnInterval);
+  const msg=document.getElementById("message");
+  msg.style.display="flex";
+  setTimeout(()=>msg.classList.add("show"),100); 
+}
+
+document.getElementById("startBtn").addEventListener("click",startGame);
+</script>
+</body>
+</html>
